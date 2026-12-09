@@ -166,6 +166,24 @@ public class ResultsSeasonResultsListItem
     /// </summary>
     [JsonPropertyName("winner_name")]
     public string WinnerName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Cust Session
+    /// </summary>
+    [JsonPropertyName("cust_session")]
+    public bool CustSession { get; set; }
+
+    /// <summary>
+    /// Friend Session
+    /// </summary>
+    [JsonPropertyName("friend_session")]
+    public bool FriendSession { get; set; }
+
+    /// <summary>
+    /// Watched Session
+    /// </summary>
+    [JsonPropertyName("watched_session")]
+    public bool WatchedSession { get; set; }
 }
 
 /// <summary>

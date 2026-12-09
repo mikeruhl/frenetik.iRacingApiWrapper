@@ -12,6 +12,14 @@ this wrapper has caught up with a given quarterly release yet. `PATCH` still inc
 release within the same year/quarter, breaking or not — check the entry's own notes for
 compatibility impact rather than relying on the version number alone.
 
+## [2026.4.2]
+
+### Added
+- Added response model properties found missing by `ApiCoverageAnalyzer`: `Car.AllowEqualizeFuelFill`,
+  `Session.SessionDesc`, `ResultsSeasonResultsListItem.CustSession`/`FriendSession`/`WatchedSession`,
+  `SeriesSeasonsResult.Elig`/`HasMpr`/`UnownedTrackPackageIds`, and
+  `SeriesSeasonScheduleResult.UnownedTrackPackageIds`.
+
 ## [2026.4.1]
 
 ### Fixed

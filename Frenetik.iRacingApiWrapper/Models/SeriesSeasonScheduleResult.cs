@@ -22,6 +22,12 @@ public class SeriesSeasonScheduleResult
     /// </summary>
     [JsonPropertyName("schedules")]
     public List<SeriesSeasonSchedule> Schedules { get; set; } = [];
+
+    /// <summary>
+    /// Unowned Track Package Ids
+    /// </summary>
+    [JsonPropertyName("unowned_track_package_ids")]
+    public List<int> UnownedTrackPackageIds { get; set; } = [];
 }
 
 /// <summary>
