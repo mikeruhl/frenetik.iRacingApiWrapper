@@ -12,6 +12,17 @@ this wrapper has caught up with a given quarterly release yet. `PATCH` still inc
 release within the same year/quarter, breaking or not — check the entry's own notes for
 compatibility impact rather than relying on the version number alone.
 
+## [2026.4.1]
+
+### Fixed
+- Fixed `GetMemberInfo` failing for members whose `account.ir_credits` is not a whole number that
+  fits an `int`: `AccountInfo.IrCredits` is now a `double`, matching `IrDollars`. The whole member
+  info response failed to deserialize, so any caller reading it failed for that member.
+
+### Changed
+- `AccountInfo.IrCredits` changed type from `int` to `double`. Callers that assigned it to an `int`
+  need a cast.
+
 ## [2026.4.0]
 
 ### Fixed

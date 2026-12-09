@@ -261,7 +261,7 @@ public class AccountInfo
     /// Ir Credits
     /// </summary>
     [JsonPropertyName("ir_credits")]
-    public int IrCredits { get; set; }
+    public double IrCredits { get; set; }
 
     /// <summary>
     /// Status
