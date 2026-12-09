@@ -1076,5 +1076,11 @@ public class Session
         [JsonPropertyName("car_type")]
         public string Type { get; set; } = string.Empty;
     }
+
+    /// <summary>
+    /// Session Desc
+    /// </summary>
+    [JsonPropertyName("session_desc")]
+    public string SessionDesc { get; set; } = string.Empty;
 }
 

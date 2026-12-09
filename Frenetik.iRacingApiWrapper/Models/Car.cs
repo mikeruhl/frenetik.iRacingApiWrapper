@@ -267,5 +267,11 @@ public class Car
         [JsonPropertyName("car_type")]
         public string CarType { get; set; } = string.Empty;
     }
+
+    /// <summary>
+    /// Allow Equalize Fuel Fill
+    /// </summary>
+    [JsonPropertyName("allow_equalize_fuel_fill")]
+    public bool AllowEqualizeFuelFill { get; set; }
 }
 

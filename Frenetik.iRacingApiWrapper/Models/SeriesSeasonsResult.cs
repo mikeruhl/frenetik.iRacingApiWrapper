@@ -455,6 +455,42 @@ namespace Frenetik.iRacingApiWrapper.Models
         /// </summary>
         [JsonPropertyName("unsport_conduct_rule_mode")]
         public int UnsportConductRuleMode { get; set; }
+
+        /// <summary>
+        /// Elig
+        /// </summary>
+        [JsonPropertyName("elig")]
+        public SeriesSeasonsElig Elig { get; set; } = new();
+
+        /// <summary>
+        /// Has Mpr
+        /// </summary>
+        [JsonPropertyName("has_mpr")]
+        public bool HasMpr { get; set; }
+
+        /// <summary>
+        /// Unowned Track Package Ids
+        /// </summary>
+        [JsonPropertyName("unowned_track_package_ids")]
+        public List<int> UnownedTrackPackageIds { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Whether the member owns the car and track for a season
+    /// </summary>
+    public class SeriesSeasonsElig
+    {
+        /// <summary>
+        /// Own Car
+        /// </summary>
+        [JsonPropertyName("own_car")]
+        public bool OwnCar { get; set; }
+
+        /// <summary>
+        /// Own Track
+        /// </summary>
+        [JsonPropertyName("own_track")]
+        public bool OwnTrack { get; set; }
     }
 
     /// <summary>
