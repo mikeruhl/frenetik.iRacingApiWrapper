@@ -524,7 +524,7 @@ public class SubSessionResults
         /// Precip Time Pct
         /// </summary>
         [JsonPropertyName("precip_time_pct")]
-        public int PrecipTimePct { get; set; }
+        public double PrecipTimePct { get; set; }
 
         /// <summary>
         /// Simulated Start Time
