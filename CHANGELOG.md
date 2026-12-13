@@ -12,6 +12,17 @@ this wrapper has caught up with a given quarterly release yet. `PATCH` still inc
 release within the same year/quarter, breaking or not — check the entry's own notes for
 compatibility impact rather than relying on the version number alone.
 
+## [2026.4.3]
+
+### Fixed
+- `GetResults` failed for any subsession with rain, because iRacing returns `weather.precip_time_pct`
+  as a decimal (for example `84.21374`). `SubSessionResults.WeatherResult.PrecipTimePct` is now a
+  `double`, matching `PrecipitationTimePercentage` on the other weather model.
+
+### Changed
+- **Breaking (type):** `WeatherResult.PrecipTimePct` changed from `int` to `double`. Callers that
+  assign it to an `int` need a cast.
+
 ## [2026.4.2]
 
 ### Added
