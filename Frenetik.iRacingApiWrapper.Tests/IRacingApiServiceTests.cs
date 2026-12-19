@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Frenetik.iRacingApiWrapper.Config;
+using Frenetik.iRacingApiWrapper.Exceptions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -28,6 +29,65 @@ public class IRacingApiServiceTests
         _httpClientFactoryMock
             .Setup(f => f.CreateClient(IRacingApiService.HttpClientName))
             .Returns(_httpClient);
+    }
+
+    [Theory]
+    [InlineData("{\"error\":\"Site Maintenance\",\"message\":\"Service is in maintenance.\",\"note\":\"Try later.\"}", true, "Service is in maintenance.", "Try later.")]
+    [InlineData("{\"error\":\"Other\",\"message\":\"Down.\"}", false, "Down.", null)]
+    public async Task ServiceUnavailable_ThrowsServiceUnavailableException(string body, bool isMaintenance, string message, string? note)
+    {
+        var settings = Options.Create(new IRacingDataSettings
+        {
+            RetryPolicy = new RetryPolicySettings { ServerErrorRetryCount = 0 }
+        });
+        var service = new IRacingApiService(_httpClientFactoryMock.Object, settings, _loggerMock.Object);
+
+        _httpMessageHandlerMock
+            .Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(() =>
+            {
+                var response = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+                {
+                    Content = new StringContent(body)
+                };
+                response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(120));
+                return response;
+            });
+
+        var getMethod = typeof(IRacingApiService).GetMethod("GetStreamFromApi",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var task = (Task<Stream>)getMethod!.Invoke(service, new object[] { "https://members-ng.iracing.com/data/test" })!;
+
+        var ex = await Assert.ThrowsAsync<ServiceUnavailableException>(() => task);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, ex.ResultCode);
+        Assert.Equal(isMaintenance, ex.IsMaintenance);
+        Assert.Equal(message, ex.Message);
+        Assert.Equal(note, ex.Note);
+        Assert.Equal(TimeSpan.FromSeconds(120), ex.RetryAfter);
+    }
+
+    [Fact]
+    public async Task NotFound_ThrowsErrorResponseExceptionWithNote()
+    {
+        var settings = Options.Create(new IRacingDataSettings());
+        var service = new IRacingApiService(_httpClientFactoryMock.Object, settings, _loggerMock.Object);
+
+        _httpMessageHandlerMock
+            .Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.NotFound)
+            {
+                Content = new StringContent("{\"error\":\"Not Found\",\"message\":\"Missing.\",\"note\":\"n\"}")
+            });
+
+        var getMethod = typeof(IRacingApiService).GetMethod("GetStreamFromApi",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var task = (Task<Stream>)getMethod!.Invoke(service, new object[] { "https://members-ng.iracing.com/data/test" })!;
+
+        var ex = await Assert.ThrowsAsync<ErrorResponseException>(() => task);
+        Assert.IsNotType<ServiceUnavailableException>(ex);
+        Assert.Equal("n", ex.Note);
     }
 
     [Fact]

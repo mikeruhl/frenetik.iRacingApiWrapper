@@ -16,5 +16,10 @@ internal class ErrorResponse
     /// </summary>
     [JsonPropertyName("message")]
     public string Message { get; set; } = string.Empty;
-}
 
+    /// <summary>
+    /// Additional note
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}

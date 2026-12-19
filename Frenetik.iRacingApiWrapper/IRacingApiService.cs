@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -450,7 +451,16 @@ public class IRacingApiService : IIRacingApiService
                     message = $"Request to {url} failed with status code {(int)response.StatusCode} ({response.ReasonPhrase}). Response content: {rawContent}";
                 }
 
-                throw new ErrorResponseException(response.StatusCode, error ?? string.Empty, message);
+                var note = errorResponse?.Note;
+
+                if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
+                {
+                    var retryAfter = response.Headers.RetryAfter?.Delta
+                        ?? (response.Headers.RetryAfter?.Date is { } date ? date - DateTimeOffset.UtcNow : null);
+                    throw new ServiceUnavailableException(error ?? string.Empty, message, note, retryAfter);
+                }
+
+                throw new ErrorResponseException(response.StatusCode, error ?? string.Empty, message, note);
             }
             finally
             {

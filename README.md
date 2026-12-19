@@ -273,6 +273,15 @@ catch (ErrorResponseException ex)
 }
 ```
 
+503 responses throw `ServiceUnavailableException`, a subclass of `ErrorResponseException`:
+
+```csharp
+catch (ServiceUnavailableException ex) when (ex.IsMaintenance)
+{
+    _logger.LogWarning("iRacing is in maintenance: {Note}. Retry after: {RetryAfter}", ex.Note, ex.RetryAfter);
+}
+```
+
 ## Working with CSV Streams
 
 Several API methods return large CSV datasets as `Stream` to avoid loading entire responses into memory:

@@ -12,6 +12,14 @@ this wrapper has caught up with a given quarterly release yet. `PATCH` still inc
 release within the same year/quarter, breaking or not — check the entry's own notes for
 compatibility impact rather than relying on the version number alone.
 
+## [2026.4.4]
+
+### Added
+- `ServiceUnavailableException`, a subclass of `ErrorResponseException` thrown for HTTP 503 responses.
+  It exposes `IsMaintenance` (true when the error is `Site Maintenance`) and `RetryAfter` (parsed
+  from the `Retry-After` header). Existing `catch (ErrorResponseException)` handlers keep working.
+- `ErrorResponseException.Note` exposes the `note` field of the iRacing error body.
+
 ## [2026.4.3]
 
 ### Fixed
