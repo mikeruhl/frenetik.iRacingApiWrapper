@@ -230,9 +230,9 @@ Configure retry behavior for transient failures:
 ```csharp
 services.Configure<IRacingDataSettings>(options =>
 {
-    options.RetryPolicy.ServerErrorRetryCount = 3;        // 5xx errors
+    options.RetryPolicy.ServerErrorRetryCount = 3;        // 5xx errors, including 503
     options.RetryPolicy.RateLimitRetryCount = 3;          // 429 errors
-    options.RetryPolicy.ServiceUnavailableRetryCount = 0; // 503 errors (default: don't retry)
+    options.RetryPolicy.ServiceUnavailableRetryCount = 0; // Extra, slower 503 retries (default: none)
 });
 ```
 
@@ -254,17 +254,23 @@ Or via `appsettings.json`:
 **Automatic Retry Behavior:**
 - `401/403`: Not retried (auth issues)
 - `429`: Retried with smart delay based on headers
-- `500-502`: Retried with exponential backoff
-- `503`: Not retried by default (maintenance can last hours)
+- `5xx`, including `503`: Retried `ServerErrorRetryCount` times with exponential backoff
+- `503`: `ServiceUnavailableRetryCount` adds slower retries on top (default 0, since maintenance can last hours).
+  Each one runs its own set of `ServerErrorRetryCount` retries.
 
 ### Exception Handling
 
-All API errors throw `ErrorResponseException`:
+Data API error responses throw `ErrorResponseException`. A 503 throws its subclass `ServiceUnavailableException`
+once retries are exhausted, and its handler must come first:
 
 ```csharp
 try
 {
     var results = await _api.GetResults(subSessionId, includeLicenses: true);
+}
+catch (ServiceUnavailableException ex) when (ex.IsMaintenance)
+{
+    _logger.LogWarning("iRacing is in maintenance: {Note}. Retry after: {RetryAfter}", ex.Note, ex.RetryAfter);
 }
 catch (ErrorResponseException ex)
 {
@@ -272,6 +278,9 @@ catch (ErrorResponseException ex)
         ex.ResultCode, ex.Error, ex.Message);
 }
 ```
+
+With password-limited authentication, a 503 from the OAuth token endpoint throws `HttpRequestException` instead.
+Check its `StatusCode` to detect an outage while a token is being requested.
 
 ## Working with CSV Streams
 

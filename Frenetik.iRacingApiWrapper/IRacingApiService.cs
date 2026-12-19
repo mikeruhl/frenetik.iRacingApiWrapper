@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -19,6 +20,8 @@ namespace Frenetik.iRacingApiWrapper;
 /// </summary>
 public class IRacingApiService : IIRacingApiService
 {
+    private static readonly JsonSerializerOptions _errorJsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly IRacingDataSettings _settings;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<IRacingApiService> _logger;
@@ -429,16 +432,16 @@ public class IRacingApiService : IIRacingApiService
         {
             try
             {
+                // Streamed responses can only be read once, so parse from the string instead of re-reading the content.
+                var rawContent = await response.Content.ReadAsStringAsync();
                 ErrorResponse? errorResponse = null;
-                string? rawContent = null;
 
                 try
                 {
-                    errorResponse = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                    errorResponse = JsonSerializer.Deserialize<ErrorResponse>(rawContent, _errorJsonOptions);
                 }
                 catch (JsonException)
                 {
-                    rawContent = await response.Content.ReadAsStringAsync();
                 }
 
                 var error = errorResponse?.Error;
@@ -446,11 +449,17 @@ public class IRacingApiService : IIRacingApiService
 
                 if (string.IsNullOrWhiteSpace(message))
                 {
-                    rawContent ??= await response.Content.ReadAsStringAsync();
                     message = $"Request to {url} failed with status code {(int)response.StatusCode} ({response.ReasonPhrase}). Response content: {rawContent}";
                 }
 
-                throw new ErrorResponseException(response.StatusCode, error ?? string.Empty, message);
+                var note = errorResponse?.Note;
+
+                if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
+                {
+                    throw new ServiceUnavailableException(error ?? string.Empty, message, note, GetRetryAfter(response));
+                }
+
+                throw new ErrorResponseException(response.StatusCode, error ?? string.Empty, message, note);
             }
             finally
             {
@@ -459,6 +468,18 @@ public class IRacingApiService : IIRacingApiService
         }
 
         return response;
+    }
+
+    private static TimeSpan? GetRetryAfter(HttpResponseMessage response)
+    {
+        var header = response.Headers.RetryAfter;
+        if (header?.Date is not { } date)
+        {
+            return header?.Delta;
+        }
+
+        var delay = date - DateTimeOffset.UtcNow;
+        return delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
     }
 
     private async Task<T> GetFromApi<T>(string url)
