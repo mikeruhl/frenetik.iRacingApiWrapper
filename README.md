@@ -260,17 +260,12 @@ Or via `appsettings.json`:
 
 ### Exception Handling
 
-Data API error responses throw `ErrorResponseException`. A 503 throws its subclass `ServiceUnavailableException`
-once retries are exhausted, and its handler must come first:
+Data API error responses throw `ErrorResponseException`:
 
 ```csharp
 try
 {
     var results = await _api.GetResults(subSessionId, includeLicenses: true);
-}
-catch (ServiceUnavailableException ex) when (ex.IsMaintenance)
-{
-    _logger.LogWarning("iRacing is in maintenance: {Note}. Retry after: {RetryAfter}", ex.Note, ex.RetryAfter);
 }
 catch (ErrorResponseException ex)
 {

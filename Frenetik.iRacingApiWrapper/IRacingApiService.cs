@@ -9,7 +9,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
 using System.Globalization;
-using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -452,14 +451,7 @@ public class IRacingApiService : IIRacingApiService
                     message = $"Request to {url} failed with status code {(int)response.StatusCode} ({response.ReasonPhrase}). Response content: {rawContent}";
                 }
 
-                var note = errorResponse?.Note;
-
-                if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
-                {
-                    throw new ServiceUnavailableException(error ?? string.Empty, message, note, GetRetryAfter(response));
-                }
-
-                throw new ErrorResponseException(response.StatusCode, error ?? string.Empty, message, note);
+                throw new ErrorResponseException(response.StatusCode, error ?? string.Empty, message);
             }
             finally
             {
@@ -468,18 +460,6 @@ public class IRacingApiService : IIRacingApiService
         }
 
         return response;
-    }
-
-    private static TimeSpan? GetRetryAfter(HttpResponseMessage response)
-    {
-        var header = response.Headers.RetryAfter;
-        if (header?.Date is not { } date)
-        {
-            return header?.Delta;
-        }
-
-        var delay = date - DateTimeOffset.UtcNow;
-        return delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
     }
 
     private async Task<T> GetFromApi<T>(string url)
