@@ -19,6 +19,8 @@ namespace Frenetik.iRacingApiWrapper;
 /// </summary>
 public class IRacingApiService : IIRacingApiService
 {
+    private static readonly JsonSerializerOptions _errorJsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly IRacingDataSettings _settings;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<IRacingApiService> _logger;
@@ -429,16 +431,16 @@ public class IRacingApiService : IIRacingApiService
         {
             try
             {
+                // Streamed responses can only be read once, so parse from the string instead of re-reading the content.
+                var rawContent = await response.Content.ReadAsStringAsync();
                 ErrorResponse? errorResponse = null;
-                string? rawContent = null;
 
                 try
                 {
-                    errorResponse = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                    errorResponse = JsonSerializer.Deserialize<ErrorResponse>(rawContent, _errorJsonOptions);
                 }
                 catch (JsonException)
                 {
-                    rawContent = await response.Content.ReadAsStringAsync();
                 }
 
                 var error = errorResponse?.Error;
@@ -446,7 +448,6 @@ public class IRacingApiService : IIRacingApiService
 
                 if (string.IsNullOrWhiteSpace(message))
                 {
-                    rawContent ??= await response.Content.ReadAsStringAsync();
                     message = $"Request to {url} failed with status code {(int)response.StatusCode} ({response.ReasonPhrase}). Response content: {rawContent}";
                 }
 

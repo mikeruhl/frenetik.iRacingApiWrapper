@@ -12,6 +12,13 @@ this wrapper has caught up with a given quarterly release yet. `PATCH` still inc
 release within the same year/quarter, breaking or not — check the entry's own notes for
 compatibility impact rather than relying on the version number alone.
 
+## [2026.4.4]
+
+### Fixed
+- Error responses with a non-JSON body on CSV stream methods threw `InvalidOperationException` instead of
+  `ErrorResponseException`.
+- README and XML docs now state that 503 responses are retried `ServerErrorRetryCount` times by default.
+
 ## [2026.4.3]
 
 ### Fixed

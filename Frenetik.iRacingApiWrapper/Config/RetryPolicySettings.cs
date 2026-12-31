@@ -26,9 +26,9 @@ public class RetryPolicySettings
     public int RateLimitDefaultDelaySeconds { get; set; } = 15;
 
     /// <summary>
-    /// Number of retry attempts for 503 (Service Unavailable) errors.
-    /// Note: 503 typically indicates iRacing is down for maintenance (can be 1+ hours).
-    /// Default is 0 (fail immediately). Set to a higher value if you want to retry.
+    /// Number of additional, slower retry attempts for 503 (Service Unavailable) errors.
+    /// 503 responses are always retried <see cref="ServerErrorRetryCount"/> times, and each additional attempt
+    /// runs its own set of those retries. Default is 0, since iRacing maintenance can last 1+ hours.
     /// </summary>
     public int ServiceUnavailableRetryCount { get; set; } = 0;
 

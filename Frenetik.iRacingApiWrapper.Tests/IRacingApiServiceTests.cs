@@ -1,6 +1,9 @@
+using System.IO.Pipelines;
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using Frenetik.iRacingApiWrapper.Config;
+using Frenetik.iRacingApiWrapper.Exceptions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -28,6 +31,37 @@ public class IRacingApiServiceTests
         _httpClientFactoryMock
             .Setup(f => f.CreateClient(IRacingApiService.HttpClientName))
             .Returns(_httpClient);
+    }
+
+    [Fact]
+    public async Task GetStreamFromApi_WithStreamedNonJsonErrorBody_ThrowsErrorResponseExceptionWithBody()
+    {
+        const string html = "<html>down</html>";
+        var pipe = new Pipe();
+        await pipe.Writer.WriteAsync(Encoding.UTF8.GetBytes(html));
+        await pipe.Writer.CompleteAsync();
+
+        var settings = Options.Create(new IRacingDataSettings
+        {
+            RetryPolicy = new RetryPolicySettings { ServerErrorRetryCount = 0 }
+        });
+        var service = new IRacingApiService(_httpClientFactoryMock.Object, settings, _loggerMock.Object);
+
+        _httpMessageHandlerMock
+            .Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            {
+                Content = new StreamContent(pipe.Reader.AsStream())
+            });
+
+        var getMethod = typeof(IRacingApiService).GetMethod("GetStreamFromApi",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var task = (Task<Stream>)getMethod!.Invoke(service, new object[] { "https://members-ng.iracing.com/data/test" })!;
+
+        var ex = await Assert.ThrowsAsync<ErrorResponseException>(() => task);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, ex.ResultCode);
+        Assert.Contains(html, ex.Message);
     }
 
     [Fact]
