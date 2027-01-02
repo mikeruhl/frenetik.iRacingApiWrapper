@@ -12,6 +12,13 @@ this wrapper has caught up with a given quarterly release yet. `PATCH` still inc
 release within the same year/quarter, breaking or not — check the entry's own notes for
 compatibility impact rather than relying on the version number alone.
 
+## [2027.1.0]
+
+### Added
+- Added `FinishPosition`, `FinishPositionInClass` and `Incidents` to `ResultsSearchSeriesChunkInfoData`.
+  The finish positions are zero-based. All three are `null` when iRacing omits them, as it does for
+  searches without a customer id.
+
 ## [2026.4.4]
 
 ### Fixed

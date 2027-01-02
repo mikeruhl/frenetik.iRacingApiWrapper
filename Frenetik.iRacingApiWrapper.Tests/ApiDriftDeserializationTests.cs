@@ -59,4 +59,30 @@ public class ApiDriftDeserializationTests
         Assert.False(item.FriendSession);
         Assert.True(item.WatchedSession);
     }
+
+    [Fact]
+    public void ResultsSearchSeriesChunkInfoData_ReadsFinishPositionsAndIncidents()
+    {
+        const string json = """
+            {"finish_position": 4, "finish_position_in_class": 0, "incidents": 6}
+            """;
+
+        var result = JsonSerializer.Deserialize<ResultsSearchSeriesChunkInfoData>(json);
+
+        Assert.NotNull(result);
+        Assert.Equal(4, result.FinishPosition);
+        Assert.Equal(0, result.FinishPositionInClass);
+        Assert.Equal(6, result.Incidents);
+    }
+
+    [Fact]
+    public void ResultsSearchSeriesChunkInfoData_LeavesOmittedFinishPositionsAndIncidentsNull()
+    {
+        var result = JsonSerializer.Deserialize<ResultsSearchSeriesChunkInfoData>("""{"subsession_id": 1}""");
+
+        Assert.NotNull(result);
+        Assert.Null(result.FinishPosition);
+        Assert.Null(result.FinishPositionInClass);
+        Assert.Null(result.Incidents);
+    }
 }
