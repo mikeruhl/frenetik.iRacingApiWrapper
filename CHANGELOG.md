@@ -12,6 +12,29 @@ this wrapper has caught up with a given quarterly release yet. `PATCH` still inc
 release within the same year/quarter, breaking or not — check the entry's own notes for
 compatibility impact rather than relying on the version number alone.
 
+## [2027.1.0]
+
+### Added
+- `ResultsSearchSeriesChunkInfoData` now includes the searched driver's own result: `CustId`, starting and finish
+  positions (overall and in class, 0 = 1st), `LapsComplete`, `LapsLed`, `Incidents`, `ChampPoints`, `DropRace`, car,
+  car class and season license group. iRacing returns these only when searching by customer id, so they are nullable.
+- `ResultSearchHostedChunkInfoData` now includes the same driver result, without `ChampPoints`, `DropRace` and the season
+  license group, plus `EventAverageLap`, `EventBestLapTime`, `WinnerName`, `LeagueName`, `LeagueSeasonName` and
+  `LicenseCategory`.
+- `StatsSeasonTtResultsChunkInfoData.CountryCode`, `Country` and `Week`.
+- Search parameters echoed by iRacing: `FinishRangeBegin` and `FinishRangeEnd` on both searches, and `SessionName` and
+  `LeagueSeasonId` on the hosted search.
+
+### Fixed
+- Reading season driver and time trial standings rows failed because iRacing returns `avg_start_position`,
+  `avg_finish_position` and `avg_field_size` as decimals. These are now `double`, on team standings too.
+
+### Changed
+- **Breaking (type):** `AverageStartPosition`, `AverageFinishPosition` and `AverageFieldSize` on
+  `StatsSeasonDriverStandingsChunkInfoData` and `StatsSeasonTeamStandingsChunkInfoData`, and `AvgStartPosition`,
+  `AvgFinishPosition` and `AvgFieldSize` on `StatsSeasonTtStandingsChunkInfoData`, changed from `int` to `double`.
+  Callers that assign them to an `int` need a cast.
+
 ## [2026.4.4]
 
 ### Fixed

@@ -105,6 +105,30 @@ public class ResultSearchHostedParams
     /// </summary>
     [JsonPropertyName("league_id")]
     public int LeagueId { get; set; }
+
+    /// <summary>
+    /// Finish Range Begin. Only returned when used as a filter.
+    /// </summary>
+    [JsonPropertyName("finish_range_begin")]
+    public string? FinishRangeBegin { get; set; }
+
+    /// <summary>
+    /// Finish Range End. Only returned when used as a filter.
+    /// </summary>
+    [JsonPropertyName("finish_range_end")]
+    public string? FinishRangeEnd { get; set; }
+
+    /// <summary>
+    /// Session Name. Only returned when used as a filter.
+    /// </summary>
+    [JsonPropertyName("session_name")]
+    public string? SessionName { get; set; }
+
+    /// <summary>
+    /// League Season Id. Only returned when used as a filter.
+    /// </summary>
+    [JsonPropertyName("league_season_id")]
+    public int? LeagueSeasonId { get; set; }
 }
 
 /// <summary>
@@ -273,6 +297,126 @@ public class ResultSearchHostedChunkInfoData
     /// </summary>
     [JsonPropertyName("cars")]
     public List<CarInfo> Cars { get; set; } = new List<CarInfo>();
+
+    /// <summary>
+    /// Event Average Lap
+    /// </summary>
+    [JsonPropertyName("event_average_lap")]
+    public int EventAverageLap { get; set; }
+
+    /// <summary>
+    /// Event Best Lap Time
+    /// </summary>
+    [JsonPropertyName("event_best_lap_time")]
+    public int EventBestLapTime { get; set; }
+
+    /// <summary>
+    /// Winner Name
+    /// </summary>
+    [JsonPropertyName("winner_name")]
+    public string? WinnerName { get; set; }
+
+    /// <summary>
+    /// League Name. Only returned for league sessions.
+    /// </summary>
+    [JsonPropertyName("league_name")]
+    public string? LeagueName { get; set; }
+
+    /// <summary>
+    /// League Season Name. Only returned for league season sessions.
+    /// </summary>
+    [JsonPropertyName("league_season_name")]
+    public string? LeagueSeasonName { get; set; }
+
+    /// <summary>
+    /// License Category. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("license_category")]
+    public string? LicenseCategory { get; set; }
+
+    /// <summary>
+    /// Customer Id of the driver searched for. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("cust_id")]
+    public int? CustId { get; set; }
+
+    /// <summary>
+    /// Overall starting position, 0 = 1st. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("starting_position")]
+    public int? StartingPosition { get; set; }
+
+    /// <summary>
+    /// In-class starting position, 0 = 1st. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("starting_position_in_class")]
+    public int? StartingPositionInClass { get; set; }
+
+    /// <summary>
+    /// Overall finish position, 0 = 1st. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("finish_position")]
+    public int? FinishPosition { get; set; }
+
+    /// <summary>
+    /// In-class finish position, 0 = 1st. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("finish_position_in_class")]
+    public int? FinishPositionInClass { get; set; }
+
+    /// <summary>
+    /// Laps completed by the driver. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("laps_complete")]
+    public int? LapsComplete { get; set; }
+
+    /// <summary>
+    /// Laps led by the driver. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("laps_led")]
+    public int? LapsLed { get; set; }
+
+    /// <summary>
+    /// Incident points of the driver. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("incidents")]
+    public int? Incidents { get; set; }
+
+    /// <summary>
+    /// Car Id. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("car_id")]
+    public int? CarId { get; set; }
+
+    /// <summary>
+    /// Car Name. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("car_name")]
+    public string? CarName { get; set; }
+
+    /// <summary>
+    /// Car Name Abbreviated. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("car_name_abbreviated")]
+    public string? CarNameAbbreviated { get; set; }
+
+    /// <summary>
+    /// Car Class Id. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("car_class_id")]
+    public int? CarClassId { get; set; }
+
+    /// <summary>
+    /// Car Class Name. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("car_class_name")]
+    public string? CarClassName { get; set; }
+
+    /// <summary>
+    /// Car Class Short Name. Only returned when searching by customer id.
+    /// </summary>
+    [JsonPropertyName("car_class_short_name")]
+    public string? CarClassShortName { get; set; }
 }
 
 /// <summary>

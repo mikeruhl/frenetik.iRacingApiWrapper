@@ -82,6 +82,24 @@ public class StatsSeasonTtResultsChunkInfoData
     /// </summary>
     [JsonPropertyName("raw_points")]
     public double RawPoints { get; set; }
+
+    /// <summary>
+    /// Country Code
+    /// </summary>
+    [JsonPropertyName("country_code")]
+    public string CountryCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Country
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string Country { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Week
+    /// </summary>
+    [JsonPropertyName("week")]
+    public int Week { get; set; }
 }
 
 /// <summary>
