@@ -302,5 +302,23 @@ public class ResultsSearchSeriesChunkInfoData
     /// </summary>
     [JsonPropertyName("event_best_lap_time")]
     public int EventBestLapTime { get; set; }
+
+    /// <summary>
+    /// Finish Position, zero-based (0 is first). Null when iRacing omits it, as in searches without a customer id.
+    /// </summary>
+    [JsonPropertyName("finish_position")]
+    public int? FinishPosition { get; set; }
+
+    /// <summary>
+    /// Finish Position In Class, zero-based (0 is first). Null when iRacing omits it, as in searches without a customer id.
+    /// </summary>
+    [JsonPropertyName("finish_position_in_class")]
+    public int? FinishPositionInClass { get; set; }
+
+    /// <summary>
+    /// Incidents. Null when iRacing omits it, as in searches without a customer id.
+    /// </summary>
+    [JsonPropertyName("incidents")]
+    public int? Incidents { get; set; }
 }
 
