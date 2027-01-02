@@ -99,19 +99,19 @@ public class StatsSeasonTtStandingsChunkInfoData
     /// Avg Start Position
     /// </summary>
     [JsonPropertyName("avg_start_position")]
-    public int AvgStartPosition { get; set; }
+    public double AvgStartPosition { get; set; }
 
     /// <summary>
     /// Avg Finish Position
     /// </summary>
     [JsonPropertyName("avg_finish_position")]
-    public int AvgFinishPosition { get; set; }
+    public double AvgFinishPosition { get; set; }
 
     /// <summary>
     /// Avg Field Size
     /// </summary>
     [JsonPropertyName("avg_field_size")]
-    public int AvgFieldSize { get; set; }
+    public double AvgFieldSize { get; set; }
 
     /// <summary>
     /// Laps
